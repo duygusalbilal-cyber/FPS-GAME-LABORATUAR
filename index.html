@@ -35,7 +35,7 @@ nav a:hover{color:var(--ink);background:var(--p2)}nav a.on{color:#fff;background
 </style>
 <header><div class="hd"><a class="logo" href="#home"><b>FPS</b>FPS Laboratuvarı</a>
 <nav id="nav">
-<a href="#home">Ana Sayfa</a><a href="#fps">FPS Hesapla</a><a href="#compare">Sistem Karşılaştır</a><a href="#gpu">Ekran Kartı</a><a href="#cpu">İşlemci</a><a href="#games">Oyun Performansları</a><a href="#builds">Hazır Sistemler</a><a href="#bottleneck">Darboğaz</a><a href="#db">Veritabanı</a><a href="#method">Yöntem</a>
+<a href="#home">Ana Sayfa</a><a href="#fps">FPS Hesapla</a><a href="#compare">Sistem Karşılaştır</a><a href="#gpu">Ekran Kartı</a><a href="#cpu">İşlemci</a><a href="#games">Oyun Performansları</a><a href="#builds">Hazır Sistemler</a><a href="#upgrade">Yükseltme</a><a href="#bottleneck">Darboğaz</a><a href="#db">Veritabanı</a><a href="#method">Yöntem</a>
 </nav></div></header>
 
 <style>
@@ -79,6 +79,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .util{display:grid;gap:9px}.util .br{grid-template-columns:110px minmax(0,1fr) 92px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mu)}.stack td:empty{display:none}}
 .view[hidden]{display:none}
+.mx td,.mx th{text-align:center}.mx td{cursor:pointer;font-weight:600;font-variant-numeric:tabular-nums;border:2px solid var(--bg);border-radius:8px}
+.mx td.c4{background:rgba(52,211,153,.2)}.mx td.c3{background:rgba(61,139,255,.2)}.mx td.c2{background:rgba(245,176,65,.2)}.mx td.c1{background:rgba(242,84,91,.2)}.mx td.cur{outline:2px solid var(--vi);outline-offset:-2px}
+.mbar{display:none}
+@media(max-width:600px){.fo{grid-template-columns:minmax(0,1fr)!important}.fo .gauge{max-width:300px}}
+@media(max-width:900px){.mbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:rgba(19,21,27,.97);border:1px solid var(--ln);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.6)}#v-fps{padding-bottom:96px}}
+.mbar b{font:700 26px Sora,sans-serif;background:var(--gr);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{display:inline-flex;align-items:center;gap:2px;background:var(--p2);border:1px solid var(--ln);border-radius:99px;padding:0 4px 0 6px;font-size:13px}.chips button{background:none;border:0;color:var(--mu);min-width:36px;min-height:36px;cursor:pointer;font-size:16px}
+.chips button.ld{color:var(--ink);font-size:13px;padding:0 6px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
@@ -123,9 +131,18 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <div class="pn" id="fpsIn"></div>
 <div class="grid" style="align-content:start">
 <div class="pn" id="fpsOut"></div>
+<div class="pn"><h3>Çözünürlük × ayar matrisi</h3><p class="sm mu" id="fpsMxNote"></p><div class="scroll"><table id="fpsMx" class="mx"></table></div><div id="fpsTip" style="margin-top:10px"></div></div>
 <div class="pn"><h3>Bu sistemle tüm oyunlar</h3><p class="sm mu" id="fpsAllNote"></p><div class="bars" id="fpsAll"></div></div>
 </div>
 </div>
+<div class="mbar" id="fpsBar"></div>
+</section>
+
+<!-- YÜKSELTME -->
+<section class="view band" id="v-upgrade" hidden>
+<h2>Yükseltme Danışmanı</h2>
+<p class="mu">Mevcut sistemini ve bütçeni gir. Hangi parçayı değiştirmenin en çok FPS kazandıracağı hesaplanır; gerekirse anakart, RAM ve güç kaynağı maliyeti de eklenir.</p>
+<div class="grid g2"><div class="pn" id="upIn"></div><div class="grid" style="align-content:start"><div class="pn" id="upOut"></div></div></div>
 </section>
 
 <!-- SİSTEM KARŞILAŞTIR -->
@@ -188,6 +205,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
  "avg":72,"low":58,"max":88,
  "source":"Kaynak adı","url":"https://...","date":"2026-11-20"}</pre></details>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn gh" id="dbExp">Veritabanını göster / kopyala</button><button class="btn gh" id="dbBenchOnly">Sadece benchmark ekle</button><button class="btn" id="dbImp">JSON'u yükle</button><button class="btn gh" id="dbReset">Varsayılana dön</button></div>
+<label for="dbFile">veya JSON dosyası seç</label><input type="file" id="dbFile" accept=".json,application/json" style="margin-bottom:8px;font-size:14px">
 <textarea id="dbJson" placeholder="JSON buraya yapıştır" aria-label="JSON verisi"></textarea>
 <p id="dbMsg" class="sm"></p>
 </div>
@@ -224,6 +242,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Math.round(n).toLocaleString('tr-TR');
 const tl=n=>fmt(n)+' ₺';
+const pr=n=>n?tl(n):'dizüstü';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
@@ -274,7 +293,15 @@ G('rx9070xt','Radeon RX 9070 XT','AMD','RX 9000',16,76,.88,'fsr',30000,304,2025)
 G('arca750','Arc A750','Intel','Arc A',8,27,.85,'fsr',9000,225,2022),
 G('arca770','Arc A770 16 GB','Intel','Arc A',16,30,.85,'fsr',12000,225,2022),
 G('arcb570','Arc B570','Intel','Arc B',10,30,.85,'fsr',10000,150,2025),
-G('arcb580','Arc B580','Intel','Arc B',12,35,.85,'fsr',12000,190,2024)];
+G('arcb580','Arc B580','Intel','Arc B',12,35,.85,'fsr',12000,190,2024),
+G('rtx4050m','GeForce RTX 4050 Laptop','NVIDIA','RTX 40 Dizüstü',6,24,1,'dlss',0,115,2023),
+G('rtx4060m','GeForce RTX 4060 Laptop','NVIDIA','RTX 40 Dizüstü',8,28,1,'dlss',0,115,2023),
+G('rtx4070m','GeForce RTX 4070 Laptop','NVIDIA','RTX 40 Dizüstü',8,32,1,'dlss',0,115,2023),
+G('rtx4080m','GeForce RTX 4080 Laptop','NVIDIA','RTX 40 Dizüstü',12,52,1,'dlss',0,150,2023),
+G('rtx5060m','GeForce RTX 5060 Laptop','NVIDIA','RTX 50 Dizüstü',8,33,1,'mfg',0,115,2025),
+G('rtx5070m','GeForce RTX 5070 Laptop','NVIDIA','RTX 50 Dizüstü',8,37,1,'mfg',0,115,2025),
+G('rtx5070tim','GeForce RTX 5070 Ti Laptop','NVIDIA','RTX 50 Dizüstü',12,50,1,'mfg',0,140,2025),
+G('rtx5080m','GeForce RTX 5080 Laptop','NVIDIA','RTX 50 Dizüstü',16,62,1,'mfg',0,175,2025)];
 // id, ad, marka, aile, çekirdek, iş parçacığı, soket, bellek, oyun endeksi, fiyat, TDP, yıl
 const C=(id,name,brand,family,cores,threads,socket,mem,score,price,tdp,year)=>({id,name,brand,family,cores,threads,socket,mem,score,price,tdp,year});
 const CPUS=[
@@ -324,7 +351,16 @@ C('i9-14900k','Core i9-14900K','Intel','Core i9',24,32,'LGA1700','DDR4/DDR5',89,
 C('u5-225f','Core Ultra 5 225F','Intel','Core Ultra 5',10,10,'LGA1851','DDR5',70,7500,65,2025),
 C('u5-245k','Core Ultra 5 245K','Intel','Core Ultra 5',14,14,'LGA1851','DDR5',77,9000,125,2024),
 C('u7-265k','Core Ultra 7 265K','Intel','Core Ultra 7',20,20,'LGA1851','DDR5',81,13500,125,2024),
-C('u9-285k','Core Ultra 9 285K','Intel','Core Ultra 9',24,24,'LGA1851','DDR5',85,21000,125,2024)];
+C('u9-285k','Core Ultra 9 285K','Intel','Core Ultra 9',24,24,'LGA1851','DDR5',85,21000,125,2024),
+C('i5-13420h','Core i5-13420H (Dizüstü)','Intel','Core i5',8,12,'BGA','DDR4/DDR5',52,0,45,2023),
+C('i7-13620h','Core i7-13620H (Dizüstü)','Intel','Core i7',10,16,'BGA','DDR4/DDR5',60,0,45,2023),
+C('i7-14650hx','Core i7-14650HX (Dizüstü)','Intel','Core i7',16,24,'BGA','DDR5',72,0,55,2024),
+C('i9-14900hx','Core i9-14900HX (Dizüstü)','Intel','Core i9',24,32,'BGA','DDR5',78,0,55,2024),
+C('u7-255hx','Core Ultra 7 255HX (Dizüstü)','Intel','Core Ultra 7',20,20,'BGA','DDR5',74,0,55,2025),
+C('r7-7840hs','Ryzen 7 7840HS (Dizüstü)','AMD','Ryzen 7',8,16,'BGA','DDR5',66,0,35,2023),
+C('r7-8845hs','Ryzen 7 8845HS (Dizüstü)','AMD','Ryzen 7',8,16,'BGA','DDR5',67,0,45,2024),
+C('r9-8945hx','Ryzen 9 8945HX (Dizüstü)','AMD','Ryzen 9',16,32,'BGA','DDR5',80,0,55,2025),
+C('rai9-hx370','Ryzen AI 9 HX 370 (Dizüstü)','AMD','Ryzen AI 9',12,24,'BGA','DDR5',68,0,28,2024)];
 const M=(id,name,socket,mem,slots,maxRam,price,note)=>({id,name,socket,mem,slots,maxRam,price,note:note||''});
 const MBS=[
 M('a520','AMD A520','AM4','DDR4',2,64,2500),M('b450','AMD B450','AM4','DDR4',4,128,2600,'Ryzen 5000 için BIOS güncellemesi gerekebilir'),
@@ -373,11 +409,20 @@ GM({id:'aw2',n:'Alan Wake 2',g:'Korku',gb:110,cb:170,ru:12,rr:16,vr:[8,10,13],rt
 GM({id:'starfield',n:'Starfield',g:'RPG',gb:130,cb:130,ru:14,rr:16,vr:[6,8,10],dlss:1,fsr:1,fg:1,lr:.7,ow:1,mt:1}),
 GM({id:'acs',n:"Assassin's Creed Shadows",g:'Açık dünya',gb:110,cb:140,ru:14,rr:16,vr:[8,10,12],rt:.65,dlss:1,fsr:1,fg:1,lr:.75,ow:1,mt:1}),
 GM({id:'mhw',n:'Monster Hunter Wilds',g:'Aksiyon RPG',gb:110,cb:120,ru:14,rr:16,vr:[8,10,12],rt:.75,dlss:1,fsr:1,fg:1,lr:.65,ow:1,mt:1}),
-GM({id:'hd2',n:'Helldivers 2',g:'Co-op TPS',gb:180,cb:150,ru:10,rr:16,vr:[6,8,10],fsr:1,lr:.65,mt:1})];
-const DEFAULT_DB={version:'2026-12-04',gpus:GPUS,cpus:CPUS,mbs:MBS,storage:STORAGE,games:GAMES,benchmarks:[]};
+GM({id:'hd2',n:'Helldivers 2',g:'Co-op TPS',gb:180,cb:150,ru:10,rr:16,vr:[6,8,10],fsr:1,lr:.65,mt:1}),
+GM({id:'ow2',n:'Overwatch 2',g:'Hero shooter',gb:600,cb:500,ru:6,rr:8,vr:[3,4,6],fsr:1,cap:600,lr:.6,tu:.5}),
+GM({id:'thefinals',n:'The Finals',g:'FPS',gb:260,cb:250,ru:10,rr:16,vr:[5,6,8],rt:.65,dlss:1,fsr:1,fg:1,lr:.62,mt:1}),
+GM({id:'deltaforce',n:'Delta Force',g:'Taktik FPS',gb:300,cb:260,ru:10,rr:16,vr:[4,6,8],dlss:1,fsr:1,fg:1,lr:.62,ow:1,mt:1}),
+GM({id:'poe2',n:'Path of Exile 2',g:'ARPG',gb:220,cb:160,ru:10,rr:16,vr:[5,6,8],dlss:1,fsr:1,lr:.55,mt:1}),
+GM({id:'gowr',n:'God of War Ragnarök',g:'Aksiyon macera',gb:190,cb:220,ru:12,rr:16,vr:[6,8,10],dlss:1,fsr:1,fg:1,lr:.78}),
+GM({id:'ghost',n:'Ghost of Tsushima',g:'Açık dünya',gb:190,cb:200,ru:12,rr:16,vr:[6,8,10],dlss:1,fsr:1,fg:1,lr:.8,ow:1}),
+GM({id:'stalker2',n:'S.T.A.L.K.E.R. 2',g:'Açık dünya FPS',gb:120,cb:100,ru:14,rr:16,vr:[7,9,12],dlss:1,fsr:1,fg:1,lr:.6,ow:1,mt:1}),
+GM({id:'kcd2',n:'Kingdom Come: Deliverance II',g:'RPG',gb:170,cb:170,ru:12,rr:16,vr:[6,8,10],dlss:1,fsr:1,lr:.75,ow:1,mt:1}),
+GM({id:'ets2',n:'Euro Truck Simulator 2',g:'Simülasyon',gb:400,cb:220,ru:6,rr:8,vr:[3,4,6],lr:.7,tu:.4,ow:1,note:'Mod ve harita genişletmeleri işlemci yükünü artırır.'})];
+const DEFAULT_DB={version:'2026-12-04b',gpus:GPUS,cpus:CPUS,mbs:MBS,storage:STORAGE,games:GAMES,benchmarks:[]};
 let DB=JSON.parse(JSON.stringify(DEFAULT_DB));
 const saved=store.get('fpslab-db');
-if(saved&&saved.gpus&&saved.cpus&&saved.games)DB=saved;
+if(saved&&saved.gpus&&saved.cpus&&saved.games){DB=saved;if(saved.version!==DEFAULT_DB.version){['gpus','cpus','mbs','storage','games'].forEach(k=>{const ids=new Set((DB[k]||[]).map(x=>x.id));DB[k]=(DB[k]||[]).concat(JSON.parse(JSON.stringify(DEFAULT_DB[k])).filter(x=>!ids.has(x.id)))});DB.version=DEFAULT_DB.version}}
 const by=(arr,id)=>arr.find(x=>x.id===id);
 const gpuBy=id=>by(DB.gpus,id),cpuBy=id=>by(DB.cpus,id),gameBy=id=>by(DB.games,id),mbBy=id=>by(DB.mbs,id),stBy=id=>by(DB.storage,id);
 const decorate=()=>{DB.gpus.forEach(g=>{g.tier=tierOf('gpu',g.score);g.dlss=g.brand==='NVIDIA'&&g.rt>0});DB.cpus.forEach(c=>c.tier=tierOf('cpu',c.score))};
@@ -470,6 +515,7 @@ function compute(sys,st){
 function compat(sys){
   const c=cpuBy(sys.cpu),mb=mbBy(sys.mb),out=[];
   if(!c)return out;
+  if(c.socket==='BGA')return [{t:'in',m:'Dizüstü işlemci: anakart, RAM ve soğutma bilgisayarla birlikte gelir. Dizüstü kartların performansı üreticinin güç limitine (TGP) göre ±%15 değişebilir.'}];
   if(!c.mem.includes(sys.ramType))out.push({t:'er',m:`${c.name} ${sys.ramType} desteklemez (${c.mem}).`});
   if(mb){
     if(mb.socket!==c.socket)out.push({t:'er',m:`Soket uyumsuz: işlemci ${c.socket}, anakart ${mb.socket}.`});
@@ -491,7 +537,7 @@ const STATE=store.get('fpslab-state')||{};
 const DEF_SYS={cpu:'r5-5600',gpu:'rtx4060ti',mb:'b550',ramType:'DDR4',ramSize:16,ramSpeed:3200,ramCh:2,storage:'nv3-1'};
 const DEF_ST={game:'cp2077',res:1080,preset:'high',up:'off',upMode:'q',fg:0,rt:false};
 const save=()=>store.set('fpslab-state',STATE);
-const optLabel=(k,x)=>k==='gpu'?`${x.name} · ${x.vram} GB · ~${tl(x.price)}`:`${x.name} · ${x.cores}Ç/${x.threads}İ · ${x.socket} · ~${tl(x.price)}`;
+const optLabel=(k,x)=>k==='gpu'?`${x.name} · ${x.vram} GB · ${x.price?'~'+tl(x.price):'dizüstü'}`:`${x.name} · ${x.cores}Ç/${x.threads}İ · ${x.socket==='BGA'?'dizüstü':x.socket+' · ~'+tl(x.price)}`;
 function picker(kind,id,val,lab){
   const brands=kind==='gpu'?['NVIDIA','AMD','Intel']:['AMD','Intel'];
   return `<div class="pk" data-kind="${kind}" id="${id}" data-val="${esc(val)}"><label for="${id}-s">${lab}</label><div class="pkr"><input class="pq" type="search" placeholder="Ara (örn. ${kind==='gpu'?'4060':'5600'})" aria-label="${lab} ara"><select class="pb" aria-label="Marka"><option value="">Tüm markalar</option>${brands.map(b=>`<option>${b}</option>`).join('')}</select><select class="pt" aria-label="Seviye"><option value="">Tüm seviyeler</option>${TIERS.map(t=>`<option>${t}</option>`).join('')}</select></div><select class="ps" id="${id}-s"></select></div>`;
@@ -538,6 +584,15 @@ function readSys(px,base){
   const ok=s.ramType==='DDR5'?[4800,5200,5600,6000,6400,7200]:[2400,2666,3000,3200,3600];if(!ok.includes(s.ramSpeed))s.ramSpeed=s.ramType==='DDR5'?6000:3200;
   return s;
 }
+function syncSys(px,prev,boxId){
+  const s=readSys(px,prev),mb=document.getElementById(px+'mb'),rt=document.getElementById(px+'ramType');
+  if(prev.cpu!==s.cpu||prev.ramType!==s.ramType||(mb&&mb.value!==s.mb)||(rt&&rt.value!==s.ramType)){
+    const q1=document.querySelector('#'+px+'cpu .pq').value,q2=document.querySelector('#'+px+'gpu .pq').value,b=document.getElementById(boxId);
+    b.innerHTML=sysHTML(px,s);document.querySelector('#'+px+'cpu .pq').value=q1;document.querySelector('#'+px+'gpu .pq').value=q2;mountPickers(b)}
+  return s;
+}
+function loadOpts(first){const L=STATE.saved||[];return `<option value="">${first||'Seç…'}</option>${L.length?`<optgroup label="Kayıtlı sistemlerim">${L.map((x,i)=>`<option value="s:${i}">${esc(x.name)}</option>`).join('')}</optgroup>`:''}<optgroup label="Hazır sistemler">${BUILDS.map((b,i)=>`<option value="b:${i}">${esc(b.n)}</option>`).join('')}</optgroup>`}
+function getLoad(v){if(!v)return null;const [k,i]=v.split(':');const x=k==='s'?(STATE.saved||[])[+i]?.sys:BUILDS[+i]?.sys;return x?Object.assign({},x):null}
 function mountPickers(root){root.querySelectorAll('.pk').forEach(pk=>fillPicker(pk,true))}
 const bars=(rows,max)=>{const M=max||Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="br"><span class="nm" title="${esc(r.n)}">${esc(r.n)}</span><span class="tr"><i class="${r.c||''}" style="--w:${clamp(r.v/M*100,0,100).toFixed(1)}%"></i></span><span class="v">${r.t??fmt(r.v)}</span></div>`).join('')};
 const confTag=c=>`<span class="tag ${CONFC[c]}">Güven: ${CONF[c]}</span>`;
@@ -564,8 +619,8 @@ const fpsWord=v=>v>=144?'Rekabetçi akıcılık':v>=60?'Akıcı':v>=30?'Oynanabi
 const P={};
 /* Ana sayfa */
 P.home={init(){
-  const ic={fps:'<path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-5"/>',compare:'<rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/>',gpu:'<rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="9" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/>',cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',games:'<path d="M6 9h4M8 7v4"/><circle cx="16" cy="10" r="1"/><circle cx="18" cy="12" r="1"/><rect x="2" y="5" width="20" height="12" rx="5"/>',builds:'<rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="15" r="3"/><path d="M9 6h6"/>',bottleneck:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'};
-  const T=[['fps','FPS Hesapla','Sistemini kur, oyun ve ayarı seç; ortalama, 1% low, kullanım oranları.'],['compare','Sistem Karşılaştır','2–4 bilgisayar, her oyunda FPS farkı ve yüzde.'],['gpu','Ekran Kartı Karşılaştır','Kartları sabit işlemciyle yan yana koy.'],['cpu','İşlemci Karşılaştır','İşlemcilerin oyun sınırlarını gör.'],['games','Oyun Performansları','Bir oyunda tüm kartların sıralaması.'],['builds','Hazır Sistemler','Bütçe ve FPS hedefine göre öneriler.'],['bottleneck','Darboğaz Hesaplama','CPU mu GPU mu sınırlıyor, ne kadar?'],['db','Donanım Veritabanı','Ara, filtrele, sırala; JSON ile güncelle.']];
+  const ic={fps:'<path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-5"/>',compare:'<rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/>',gpu:'<rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="9" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/>',cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',games:'<path d="M6 9h4M8 7v4"/><circle cx="16" cy="10" r="1"/><circle cx="18" cy="12" r="1"/><rect x="2" y="5" width="20" height="12" rx="5"/>',builds:'<rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="15" r="3"/><path d="M9 6h6"/>',bottleneck:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',upgrade:'<path d="M12 20V6M6 12l6-6 6 6"/><path d="M5 21h14"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'};
+  const T=[['fps','FPS Hesapla','Sistemini kur, oyun ve ayarı seç; ortalama, 1% low, kullanım oranları.'],['compare','Sistem Karşılaştır','2–4 bilgisayar, her oyunda FPS farkı ve yüzde.'],['gpu','Ekran Kartı Karşılaştır','Kartları sabit işlemciyle yan yana koy.'],['cpu','İşlemci Karşılaştır','İşlemcilerin oyun sınırlarını gör.'],['games','Oyun Performansları','Bir oyunda tüm kartların sıralaması.'],['builds','Hazır Sistemler','Bütçe ve FPS hedefine göre öneriler.'],['upgrade','Yükseltme Danışmanı','Bütçene göre en çok FPS getirecek parça.'],['bottleneck','Darboğaz Hesaplama','CPU mu GPU mu sınırlıyor, ne kadar?'],['db','Donanım Veritabanı','Ara, filtrele, sırala; JSON ile güncelle.']];
   $('#homeTiles').innerHTML=T.map(([h,t,d])=>`<a class="tile" href="#${h}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic[h]}</svg><b>${t}</b><span>${d}</span></a>`).join('');
 },show(){
   $('#homeKpi').innerHTML=`<div><b>${DB.gpus.length}</b><span>ekran kartı</span></div><div><b>${DB.cpus.length}</b><span>işlemci</span></div><div><b>${DB.games.length}</b><span>oyun</span></div><div><b>${(DB.benchmarks||[]).length}</b><span>ölçülmüş kayıt</span></div>`;
@@ -576,26 +631,35 @@ P.home={init(){
 /* FPS Hesapla */
 P.fps={init(){
   const s=Object.assign({},DEF_SYS,STATE.sys||{}),st=Object.assign({},DEF_ST,STATE.st||{});
-  $('#fpsIn').innerHTML=`<h3>Sistem</h3><div id="fsys">${sysHTML('f-',s)}</div><div id="fcompat"></div><h3 style="margin-top:16px">Oyun ve ayarlar</h3>${settingsHTML('f-',st)}`;
+  $('#fpsIn').innerHTML=`<label for="f-load">Hazır veya kayıtlı sistemi yükle</label><select id="f-load">${loadOpts()}</select>
+  <div style="display:flex;gap:6px;margin-top:6px"><input id="f-name" type="text" placeholder="Sistem adı (örn. Benim PC)" aria-label="Sistem adı" maxlength="40"><button class="btn gh" id="f-save" style="flex:none">Kaydet</button></div><div class="chips" id="f-chips"></div>
+  <h3 style="margin-top:16px">Sistem</h3><div id="fsys">${sysHTML('f-',s)}</div><div id="fcompat"></div><h3 style="margin-top:16px">Oyun ve ayarlar</h3>${settingsHTML('f-',st)}${sel('f-hz','Monitör yenileme hızı',[60,75,100,120,144,165,180,240,360].map(x=>[x,x+' Hz']),STATE.hz||144)}`;
   mountPickers($('#fpsIn'));
+  const loadSys=x=>{STATE.sys=x;$('#fsys').innerHTML=sysHTML('f-',x);mountPickers($('#fsys'));save();this.update()};
+  $('#f-load').onchange=e=>{const x=getLoad(e.target.value);e.target.value='';if(x)loadSys(x)};
+  $('#f-save').onclick=()=>{const n=$('#f-name').value.trim()||('Sistem '+((STATE.saved||[]).length+1));STATE.saved=(STATE.saved||[]).filter(x=>x.name!==n).concat([{name:n,sys:Object.assign({},STATE.sys)}]).slice(-12);$('#f-name').value='';save();this.chips();$('#f-load').innerHTML=loadOpts()};
+  $('#f-chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d!=null){STATE.saved.splice(+b.dataset.d,1);save();this.chips();$('#f-load').innerHTML=loadOpts()}else{const x=(STATE.saved||[])[+b.dataset.l];if(x)loadSys(Object.assign({},x.sys))}};
+  this.chips();
+  const pick=td=>{$('#f-res').value=td.dataset.r;$('#f-preset').value=td.dataset.p;this.update()};
+  $('#fpsMx').onclick=e=>{const td=e.target.closest('td[data-r]');if(td)pick(td)};
+  $('#fpsMx').onkeydown=e=>{const td=e.target.closest('td[data-r]');if(td&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(td)}};
+},chips(){
+  const L=STATE.saved||[];$('#f-chips').innerHTML=L.length?L.map((x,i)=>`<span><button class="ld" data-l="${i}">${esc(x.name)}</button><button data-d="${i}" aria-label="${esc(x.name)} sil">×</button></span>`).join(''):'<span class="sm mu" style="border:0;background:none;padding:0">Kayıtlı sistem yok. Sistemini kur ve "Kaydet"e bas.</span>';
 },update(){
-  let s=readSys('f-',STATE.sys||DEF_SYS);
-  const prev=STATE.sys||{};
-  if(prev.cpu!==s.cpu||prev.ramType!==s.ramType||$('#f-mb').value!==s.mb||$('#f-ramType').value!==s.ramType){ // soket/bellek değişti: anakart listesini yenile
-    STATE.sys=s;const keep={q1:$('#f-cpu .pq').value,q2:$('#f-gpu .pq').value};$('#fsys').innerHTML=sysHTML('f-',s);mountPickers($('#fsys'));$('#f-cpu .pq').value=keep.q1;$('#f-gpu .pq').value=keep.q2;}
-  const st=readSet('f-',DEF_ST);
+  const s=syncSys('f-',STATE.sys||DEF_SYS,'fsys');
+  const st=readSet('f-',DEF_ST);const hz=+$('#f-hz').value||144;STATE.hz=hz;
   STATE.sys=s;STATE.st=st;save();
   $('#fcompat').innerHTML=compat(s).map(x=>`<div class="msg ${x.t}">${esc(x.m)}</div>`).join('');
   const r=compute(s,st),o=$('#fpsOut');
   if(!r){o.innerHTML='<p class="mu">Seçim eksik.</p>';return}
-  if(r.na){o.innerHTML=`<h3>${esc(r.gm.n)}</h3><div class="msg er">${esc(r.gm.note)}</div><span class="tag t-er">Veri yok</span>`;}
+  if(r.na){o.innerHTML=`<h3>${esc(r.gm.n)}</h3><div class="msg er">${esc(r.gm.note)}</div><span class="tag t-er">Veri yok</span>`;$('#fpsBar').innerHTML=`<span class="sm">${esc(r.gm.n)}: veri yok</span>`;}
   else{
-    const b=r.best;
-    o.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3 style="margin:0">${esc(r.gm.n)}</h3><p class="sm mu" style="margin:2px 0 0">${RES[st.res].l} · ${PRE[st.preset].l}${r.up!=='off'?` · ${r.up.toUpperCase()} ${UPM[st.upMode].l}`:''}${r.fg?` · ${r.fgTech} ${r.fg}×`:''}${r.rt?' · RT açık':''}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap">${kindTag(b.kind)}${confTag(b.conf)}<span class="tag ${fpsC(b.avg)}">${fpsWord(b.avg)}</span></div></div>
+    const b=r.best,lat=1000/r.rendered*2.2+8+(r.fg?1000/r.rendered*.5:0);
+    o.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3 style="margin:0">${esc(r.gm.n)}</h3><p class="sm mu" style="margin:2px 0 0">${RES[st.res].l} · ${PRE[st.preset].l}${r.up!=='off'?` · ${r.up.toUpperCase()} ${UPM[st.upMode].l}`:''}${r.fg?` · ${r.fgTech} ${r.fg}×`:''}${r.rt?' · RT açık':''}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap">${kindTag(b.kind)}${confTag(b.conf)}<span class="tag ${fpsC(b.avg)}">${fpsWord(b.avg)}</span><button class="btn gh" id="fCopy" style="min-height:32px;padding:4px 12px;font-size:13px">Sonucu kopyala</button></div></div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin-top:8px" class="fo">
     <div class="gauge" id="fG"></div>
-    <div><div class="kpi"><div><b>${fmt(b.avg)}</b><span>Ortalama FPS</span></div><div><b>${fmt(b.low)}</b><span>1% low</span></div><div><b>${fmt(b.max)}</b><span>Maks. (tahmini)</span></div>${r.fg?`<div><b>${fmt(r.rendered)}</b><span>İşlenen gerçek kare</span></div>`:''}</div>
-    <p class="sm" style="margin:10px 0 0"><b>Darboğaz:</b> ${r.bnPct<8?'Dengeli sistem':`${r.bn==='CPU'?'İşlemci':'Ekran kartı'} sınırlıyor (%${fmt(r.bnPct)})`}${r.capped?' · oyun FPS sınırına ulaşıldı':''}</p></div></div>
+    <div><div class="kpi"><div><b>${fmt(b.avg)}</b><span>Ortalama FPS</span></div><div><b>${fmt(b.low)}</b><span>1% low</span></div><div><b>${fmt(b.max)}</b><span>Maks. (tahmini)</span></div><div><b>${(1000/b.avg).toFixed(1)}</b><span>Kare süresi (ms)</span></div>${r.fg?`<div><b>${fmt(r.rendered)}</b><span>İşlenen gerçek kare</span></div>`:''}</div>
+    <p class="sm" style="margin:10px 0 0"><b>Darboğaz:</b> ${r.bnPct<8?'Dengeli sistem':`${r.bn==='CPU'?'İşlemci':'Ekran kartı'} sınırlıyor (%${fmt(r.bnPct)})`}${r.capped?' · oyun FPS sınırına ulaşıldı':''}</p><p class="sm" style="margin:6px 0 0"><b>Monitör ${hz} Hz:</b> ${b.avg>=hz?'yenileme hızı tam karşılanıyor':`%${fmt(b.avg/hz*100)} karşılanıyor`} · tahmini sistem gecikmesi ~${fmt(lat)} ms</p></div></div>
     <h3 style="margin-top:14px">Tahmini sistem kullanımı</h3><div class="util">${bars([{n:'GPU',v:r.gpuU,t:'%'+fmt(r.gpuU)},{n:'CPU (toplam)',v:r.cpuU,t:'%'+fmt(r.cpuU),c:'b2'},{n:'VRAM',v:r.vUse/r.g.vram*100,t:`${r.vNeed.toFixed(1)}/${r.g.vram} GB`,c:'b3'},{n:'RAM',v:r.rUse/s.ramSize*100,t:`${Math.ceil(r.rNeed)}/${s.ramSize} GB`,c:'b4'}],100)}</div>
     <h3 style="margin-top:14px">Sonuç kaynakları</h3><div class="scroll"><table><thead><tr><th>Tür</th><th class="n">Ort.</th><th class="n">1% low</th><th>Kaynak</th></tr></thead><tbody>
     <tr><td>Ölçülmüş</td>${r.measured?`<td class="n">${fmt(r.measured.avg)}</td><td class="n">${r.measured.low?fmt(r.measured.low):'—'}</td><td>${r.measured.url?`<a href="${esc(r.measured.url)}" target="_blank" rel="noopener">${esc(r.measured.source||'Kaynak')}</a>`:esc(r.measured.source||'')} ${esc(r.measured.date||'')}</td>`:'<td class="n">—</td><td class="n">—</td><td class="mu">Bu kombinasyon için ölçüm kaydı yok</td>'}</tr>
@@ -603,11 +667,31 @@ P.fps={init(){
     <tr><td>Model tahmini</td><td class="n">${fmt(r.avg)}</td><td class="n">${fmt(r.low)}</td><td>Göreli performans endeksleri · güven: ${CONF[r.conf]}</td></tr></tbody></table></div>
     ${r.warn.map(w=>`<div class="msg er">${esc(w)}</div>`).join('')}${r.note.map(w=>`<div class="msg in">${esc(w)}</div>`).join('')}${r.gm.note?`<div class="msg in">${esc(r.gm.note)}</div>`:''}`;
     gauge($('#fG'),b.avg,'ortalama FPS');
+    $('#fCopy').onclick=()=>{const t=`${r.c.name} + ${r.g.name} + ${s.ramSize} GB ${s.ramType}\n${r.gm.n} · ${RES[st.res].l} ${PRE[st.preset].l}: ortalama ${fmt(b.avg)} FPS, 1% low ${fmt(b.low)} (${b.kind}, güven: ${CONF[b.conf]}) — FPS Laboratuvarı`;const done=ok=>{$('#fCopy').textContent=ok?'Kopyalandı ✓':'Kopyalanamadı'};try{navigator.clipboard.writeText(t).then(()=>done(1),()=>done(0))}catch(e){done(0)}};
+    $('#fpsBar').innerHTML=`<b>${fmt(b.avg)}</b><div class="sm" style="flex:1"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.gm.n)} · ${RES[st.res].l.split(' ')[0]} ${PRE[st.preset].l}</div><div class="mu">1% low ${fmt(b.low)} · ${b.kind}</div></div><button class="btn gh" id="fBarGo" style="flex:none;min-height:40px;padding:6px 12px">Sonuç</button>`;
+    $('#fBarGo').onclick=()=>$('#fpsOut').scrollIntoView({behavior:'smooth',block:'start'});
   }
+  this.matrix(s,st,hz);
   // tüm oyunlar
   const rows=DB.games.map(g=>{const x=compute(s,Object.assign({},st,{game:g.id}));return x&&!x.na?{n:g.n,v:x.best.avg,t:fmt(x.best.avg)+(x.best.kind==='Ölçülmüş'?' ✓':'')}:{n:g.n,v:0,t:'veri yok'}}).sort((a,b)=>b.v-a.v);
   $('#fpsAll').innerHTML=bars(rows);
   $('#fpsAllNote').textContent=`${RES[st.res].l}, ${PRE[st.preset].l} ayar. Desteklenmeyen seçenekler oyuna göre otomatik kapatılır. ✓ = ölçülmüş değer.`;
+},matrix(s,st,hz){
+  const gm=gameBy(st.game);
+  if(!gm||gm.status==='na'){$('#fpsMx').innerHTML='';$('#fpsTip').innerHTML='';$('#fpsMxNote').textContent='Bu oyun için veri yok.';return}
+  const ps=['low','medium','high','ultra'],rs=[720,1080,1440,2160],cls=v=>v>=hz?'c4':v>=60?'c3':v>=30?'c2':'c1';
+  $('#fpsMx').innerHTML=`<thead><tr><th></th>${ps.map(p=>`<th>${PRE[p].l}</th>`).join('')}</tr></thead><tbody>${rs.map(rr=>`<tr><th>${RES[rr].l.split(' ')[0]}</th>${ps.map(p=>{const x=compute(s,Object.assign({},st,{res:rr,preset:p}));const v=x&&!x.na?x.best.avg:0;return `<td class="${cls(v)}${rr===+st.res&&p===st.preset?' cur':''}" data-r="${rr}" data-p="${p}" tabindex="0" title="${RES[rr].l} ${PRE[p].l}">${fmt(v)}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+  $('#fpsMxNote').textContent=`Mevcut ölçekleme, FG ve RT seçimiyle ortalama FPS. Yeşil: ${hz}+ · mavi: 60+ · turuncu: 30+ · kırmızı: 30 altı. Bir hücreye dokununca o ayar seçilir.`;
+  const g=gpuBy(s.gpu),target=gm.cap?Math.min(hz,gm.cap):hz,upT=g&&g.dlss&&gm.dlss?'dlss':gm.fsr?'fsr':null,res1=RES[st.res].l.split(' ')[0];
+  const cands=[];for(const p of ['ultra','high','medium','low']){cands.push({preset:p,up:'off',upMode:'q'});if(upT)for(const m of ['q','b','p'])cands.push({preset:p,up:upT,upMode:m})}
+  const tryC=fg=>{for(const c of cands){const t=Object.assign({},st,c,{fg});const x=compute(s,t);if(x&&!x.na&&x.best.avg>=target)return {t,x}}return null};
+  let best=tryC(0),usedFg=false;
+  if(!best&&gm.fg&&g&&g.fg){best=tryC(2);usedFg=!!best}
+  const desc=t=>`${PRE[t.preset].l}${t.up!=='off'?` + ${t.up.toUpperCase()} ${UPM[t.upMode].l}`:''}${t.fg?` + FG ${t.fg}×`:''}${t.rt?' + RT':''}`;
+  if(best){$('#fpsTip').innerHTML=`<div class="msg ok"><b>${res1} çözünürlükte ${target} FPS hedefi için önerilen ayar:</b> ${desc(best.t)} → ~${fmt(best.x.best.avg)} FPS${usedFg?' (yalnızca Frame Generation ile; gecikme artar)':''}${gm.cap&&gm.cap<hz?` · oyun ${gm.cap} FPS ile sınırlı`:''}<div style="margin-top:8px"><button class="btn gh" id="fApply" style="min-height:38px;padding:4px 14px">Bu ayarı uygula</button></div></div>`;
+    $('#fApply').onclick=()=>{const t=best.t;$('#f-preset').value=t.preset;$('#f-up').value=t.up;$('#f-upMode').value=t.upMode||'q';$('#f-fg').value=String(t.fg);this.update()}}
+  else{const x=compute(s,Object.assign({},st,{preset:'low',up:upT||'off',upMode:'p'}));const cpuLim=x&&!x.na&&x.bn==='CPU';
+    $('#fpsTip').innerHTML=`<div class="msg er">Bu sistemle ${res1} çözünürlükte ${target} FPS'e ulaşılamıyor; en düşük ayarla ~${x&&!x.na?fmt(x.best.avg):'—'} FPS.${cpuLim?' Sınırlayan işlemci olduğu için ayar düşürmek fazla fark etmez; işlemci yükseltmesi gerekir.':' Daha güçlü bir ekran kartı ya da daha düşük çözünürlük gerekir.'} Yükseltme Danışmanı'na bakabilirsin.</div>`}
 }};
 /* Sistem karşılaştır */
 const LET='ABCD';
@@ -618,14 +702,15 @@ P.compare={init(){
   $('#cmpAdd').onclick=()=>{if(STATE.cmp.length<4){STATE.cmp.push(Object.assign({},STATE.cmp[STATE.cmp.length-1]));this.draw();this.update()}};
   $('#cmpEx').onclick=()=>{STATE.cmp=null;this.init();this.update()};
 },draw(){
-  $('#cmpSys').innerHTML=STATE.cmp.map((s,i)=>`<div class="pn" data-i="${i}"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Sistem ${LET[i]}</h3>${STATE.cmp.length>2?`<button class="btn gh" data-rm="${i}" aria-label="Sistem ${LET[i]} kaldır">Kaldır</button>`:''}</div><div id="cs${i}">${sysHTML('c'+i+'-',s)}</div><p class="sm mu" id="cp${i}"></p></div>`).join('');
+  $('#cmpSys').innerHTML=STATE.cmp.map((s,i)=>`<div class="pn" data-i="${i}"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><h3 style="margin:0">Sistem ${LET[i]}</h3><select class="cl" data-i="${i}" aria-label="Sistem ${LET[i]} için yükle" style="width:auto;max-width:150px;font-size:14px;min-height:40px;padding:6px 8px">${loadOpts('Yükle…')}</select>${STATE.cmp.length>2?`<button class="btn gh" data-rm="${i}" aria-label="Sistem ${LET[i]} kaldır">Kaldır</button>`:''}</div><div id="cs${i}">${sysHTML('c'+i+'-',s)}</div><p class="sm mu" id="cp${i}"></p></div>`).join('');
   mountPickers($('#cmpSys'));
+  $('#cmpSys').querySelectorAll('.cl').forEach(x=>x.onchange=()=>{const v=getLoad(x.value);if(v){STATE.cmp[+x.dataset.i]=v;save();this.draw();this.update()}});
   $('#cmpSys').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{STATE.cmp.splice(+b.dataset.rm,1);this.draw();this.update()});
 },update(){
   STATE.cmp=STATE.cmp.map((b,i)=>{const s=readSys('c'+i+'-',b);if(s.cpu!==b.cpu||s.ramType!==b.ramType||document.getElementById('c'+i+'-mb').value!==s.mb||document.getElementById('c'+i+'-ramType').value!==s.ramType){$('#cs'+i).innerHTML=sysHTML('c'+i+'-',s);mountPickers($('#cs'+i))}return s});
   const st=readSet('c-',DEF_ST);STATE.cst=st;save();
   const sy=STATE.cmp;
-  sy.forEach((s,i)=>{const e=compat(s).filter(x=>x.t==='er');$('#cp'+i).innerHTML=`Yaklaşık fiyat: <b>${tl(sysPrice(s))}</b>${e.length?` · <span style="color:var(--er)">${esc(e[0].m)}</span>`:''}`});
+  sy.forEach((s,i)=>{const e=compat(s).filter(x=>x.t==='er');$('#cp'+i).innerHTML=`${cpuBy(s.cpu)?.price&&gpuBy(s.gpu)?.price?`Yaklaşık fiyat: <b>${tl(sysPrice(s))}</b>`:'Dizüstü parça içeriyor: fiyat hesaplanmaz'}${e.length?` · <span style="color:var(--er)">${esc(e[0].m)}</span>`:''}`});
   const rows=DB.games.map(g=>({g,r:sy.map(s=>compute(s,Object.assign({},st,{game:g.id})))}));
   let tot=sy.map(()=>0),n=0,wins=sy.map(()=>0);
   const body=rows.map(({g,r})=>{
@@ -652,8 +737,8 @@ function multiPage(kind){
     $('#'+px+'L').innerHTML=L.map((id,i)=>{const x=kind==='gpu'?gpuBy(id):cpuBy(id);return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln)"><span><span class="tag t-bl">${i+1}</span> ${esc(x.name)}</span><button class="btn gh" data-x="${esc(id)}" aria-label="${esc(x.name)} çıkar">Çıkar</button></div>`}).join('')||'<p class="mu">Liste boş.</p>';
     $('#'+px+'L').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{STATE[key]=STATE[key].filter(i=>i!==b.dataset.x);this.update()});
     const items=L.map(id=>kind==='gpu'?gpuBy(id):cpuBy(id));
-    const specRows=kind==='gpu'?[['Marka',x=>x.brand],['Seri',x=>x.series],['VRAM',x=>x.vram+' GB'],['Performans endeksi',x=>x.score],['RT verimi',x=>x.rt?Math.round(x.rt*100)+'%':'Yok'],['DLSS',x=>x.dlss?'Var':'Yok'],['Frame Gen',x=>x.fg==='mfg'?'DLSS 4× MFG':x.fg==='dlss'?'DLSS FG 2×':x.fg==='fsr'?'FSR FG':'—'],['Güç (TDP)',x=>x.tdp+' W'],['Yaklaşık fiyat',x=>tl(x.price)],['Fiyat/performans',x=>fmt(x.score/x.price*100000)]]
-      :[['Marka',x=>x.brand],['Aile',x=>x.family],['Çekirdek/İş parçacığı',x=>x.cores+'/'+x.threads],['Soket',x=>x.socket],['Bellek',x=>x.mem],['Oyun endeksi',x=>x.score],['TDP',x=>x.tdp+' W'],['Yaklaşık fiyat',x=>tl(x.price)],['Fiyat/performans',x=>fmt(x.score/x.price*100000)]];
+    const specRows=kind==='gpu'?[['Marka',x=>x.brand],['Seri',x=>x.series],['VRAM',x=>x.vram+' GB'],['Performans endeksi',x=>x.score],['RT verimi',x=>x.rt?Math.round(x.rt*100)+'%':'Yok'],['DLSS',x=>x.dlss?'Var':'Yok'],['Frame Gen',x=>x.fg==='mfg'?'DLSS 4× MFG':x.fg==='dlss'?'DLSS FG 2×':x.fg==='fsr'?'FSR FG':'—'],['Güç (TDP)',x=>x.tdp+' W'],['Yaklaşık fiyat',x=>pr(x.price)],['Fiyat/performans',x=>x.price?fmt(x.score/x.price*100000):'—']]
+      :[['Marka',x=>x.brand],['Aile',x=>x.family],['Çekirdek/İş parçacığı',x=>x.cores+'/'+x.threads],['Soket',x=>x.socket],['Bellek',x=>x.mem],['Oyun endeksi',x=>x.score],['TDP',x=>x.tdp+' W'],['Yaklaşık fiyat',x=>pr(x.price)],['Fiyat/performans',x=>x.price?fmt(x.score/x.price*100000):'—']];
     $('#'+px+'Spec').innerHTML=items.length?`<h3>Özellikler</h3><div class="scroll"><table><thead><tr><th></th>${items.map(x=>`<th>${esc(x.name)}</th>`).join('')}</tr></thead><tbody>${specRows.map(([l,f])=>`<tr><td class="mu">${l}</td>${items.map(x=>`<td>${esc(f(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><h3 style="margin-top:14px">Göreli performans</h3><div class="bars">${bars(items.map((x,i)=>({n:x.name,v:x.score,c:['','b2','b3','b4'][i]})))}</div>`:'';
     const res=+$('#'+px+'-res').value,pre=$('#'+px+'-pre').value,refId=pv(px+'-ref');
     const mk=id=>{const base=Object.assign({},DEF_SYS,{ramType:'DDR5',ramSize:32,ramSpeed:6000,storage:'nv4-1',mb:''});if(kind==='gpu'){base.cpu=refId;base.gpu=id}else{base.cpu=id;base.gpu=refId}const c=cpuBy(base.cpu);if(c&&!c.mem.includes('DDR5')){base.ramType='DDR4';base.ramSpeed=3200}return base};
@@ -722,6 +807,44 @@ P.builds={init(){
   $('#bdOut').querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>{STATE.sys=Object.assign({},BUILDS[+x.dataset.open].sys);STATE.st=Object.assign({},DEF_ST,{game:st.game,res:st.res});save();P.fps.ready=false;location.hash='fps'});
   $('#bdOut').querySelectorAll('[data-cmp]').forEach(x=>x.onclick=()=>{if(!STATE.cmp)STATE.cmp=[];if(STATE.cmp.length>=4)STATE.cmp.shift();STATE.cmp.push(Object.assign({},BUILDS[+x.dataset.cmp].sys));save();P.compare.ready=false;location.hash='compare'});
 }};
+/* Yükseltme danışmanı */
+P.upgrade={init(){
+  const s=Object.assign({},DEF_SYS,STATE.usys||STATE.sys||{}),u=STATE.up||{budget:20000,game:'all',res:1080,preset:'high'};
+  $('#upIn').innerHTML=`<label for="u-load">Hazır veya kayıtlı sistemi yükle</label><select id="u-load">${loadOpts()}</select><h3 style="margin-top:14px">Mevcut sistem</h3><div id="usys">${sysHTML('u-',s)}</div><h3 style="margin-top:14px">Hedef</h3><label for="u-bud">Bütçe (TL)</label><input id="u-bud" class="ctl" type="number" inputmode="numeric" min="0" step="1000" value="${+u.budget||20000}">${sel('u-game','Oyun',[['all','Tüm oyunların ortalaması'],...gameOpts().filter(([id])=>gameBy(id).status!=='na')],u.game)}<div class="row"><div>${sel('u-res','Çözünürlük',resOpts(),u.res)}</div><div>${sel('u-pre','Grafik ayarı',preOpts(),u.preset)}</div></div>`;
+  mountPickers($('#upIn'));
+  $('#u-load').onchange=e=>{const x=getLoad(e.target.value);e.target.value='';if(!x)return;STATE.usys=x;$('#usys').innerHTML=sysHTML('u-',x);mountPickers($('#usys'));save();this.update()};
+},update(){
+  const s=syncSys('u-',STATE.usys||STATE.sys||DEF_SYS,'usys');STATE.usys=s;
+  const u={budget:Math.max(0,+$('#u-bud').value||0),game:$('#u-game').value,res:+$('#u-res').value,preset:$('#u-pre').value};STATE.up=u;save();
+  const c0=cpuBy(s.cpu),g0=gpuBy(s.gpu),out=$('#upOut');if(!c0||!g0)return;
+  if(c0.socket==='BGA'||!g0.price){out.innerHTML='<h3>Dizüstü sistem</h3><div class="msg">Dizüstü bilgisayarlarda işlemci ve ekran kartı lehimli olduğundan değiştirilemez. Genellikle yalnızca RAM ve SSD yükseltilebilir; RAM yetersizse FPS Hesapla sayfası bunu uyarı olarak gösterir.</div>';return}
+  const games=u.game==='all'?DB.games.filter(g=>g.status!=='na'):[gameBy(u.game)];
+  const base={res:u.res,preset:u.preset,up:'off',upMode:'q',fg:0,rt:false};
+  const score=sys=>{let a=0,l=0,n=0;for(const g of games){const r=compute(sys,Object.assign({},base,{game:g.id}));if(r&&!r.na){a+=r.best.avg;l+=r.best.low;n++}}return {avg:a/(n||1),low:l/(n||1)}};
+  const cur=score(s),B=u.budget,w0=psuW(s),O=[];
+  const add=(kind,name,ns,parts0)=>{const parts=parts0.slice();const w=psuW(ns);if(w>w0)parts.push({c:psuPrice(w),t:`${w} W güç kaynağı`});const cost=parts.reduce((a,p)=>a+p.c,0);if(cost>B||cost<=0)return;
+    const r=score(ns),gain=(r.avg/cur.avg-1)*100;if(gain<1)return;O.push({kind,name,cost,avg:r.avg,low:r.low,gain,eff:(r.avg-cur.avg)/cost*1000,extra:parts.slice(1).map(p=>p.t).join(', '),ns,base:parts0})};
+  DB.gpus.filter(g=>g.price>0&&g.id!==s.gpu&&g.price<=B).forEach(g=>add('Ekran kartı',g.name,Object.assign({},s,{gpu:g.id}),[{c:g.price,t:g.name}]));
+  DB.cpus.filter(c=>c.price>0&&c.id!==s.cpu&&c.price<=B).forEach(c=>{const ns=Object.assign({},s,{cpu:c.id}),parts=[{c:c.price,t:c.name}];
+    if(c.socket!==c0.socket||!c.mem.includes(s.ramType)){const rt=c.mem.includes(s.ramType)?s.ramType:(c.mem.includes('DDR5')?'DDR5':'DDR4');const ms0=DB.mbs.filter(m=>m.socket===c.socket&&m.mem===rt).sort((a,b)=>a.price-b.price),mb=ms0.find(m=>!m.note)||ms0[0];if(!mb)return;ns.mb=mb.id;parts.push({c:mb.price,t:mb.name+' anakart'});
+      if(rt!==s.ramType){ns.ramType=rt;ns.ramSpeed=rt==='DDR5'?6000:3200;parts.push({c:ramPrice(rt,s.ramSize,ns.ramSpeed),t:`${s.ramSize} GB ${rt} RAM`})}}
+    else{const mb=mbBy(s.mb);if(mb&&/BIOS/.test(mb.note))parts.push({c:0,t:'BIOS güncellemesi gerekebilir'})}
+    add('İşlemci',c.name,ns,parts)});
+  if(s.ramSize<32)add('RAM',`32 GB ${s.ramType} (2×16)`,Object.assign({},s,{ramSize:32,ramCh:2}),[{c:ramPrice(s.ramType,32,s.ramSpeed),t:'32 GB RAM'}]);
+  if(+s.ramCh===1)add('RAM','İkinci modül (çift kanal)',Object.assign({},s,{ramCh:2}),[{c:Math.round(ramPrice(s.ramType,s.ramSize,s.ramSpeed)/2),t:'ikinci modül'}]);
+  const fast=s.ramType==='DDR5'?6000:3600;if(s.ramSpeed<fast)add('RAM',`${s.ramSize} GB ${s.ramType}-${fast} kit`,Object.assign({},s,{ramSpeed:fast,ramCh:2}),[{c:ramPrice(s.ramType,s.ramSize,fast),t:'hızlı RAM kiti'}]);
+  const st0=stBy(s.storage);if(st0&&st0.type==='HDD'&&stBy('nv3-1'))add('Depolama','NVMe Gen3 1 TB',Object.assign({},s,{storage:'nv3-1'}),[{c:stBy('nv3-1').price,t:'NVMe 1 TB'}]);
+  const tg=O.filter(o=>o.kind==='Ekran kartı').sort((a,b)=>b.avg-a.avg).slice(0,8),tc=O.filter(o=>o.kind==='İşlemci').sort((a,b)=>b.avg-a.avg).slice(0,8);
+  tg.forEach(g=>tc.forEach(c=>{if(g.base[0].c+c.base.reduce((a,p)=>a+p.c,0)>B)return;add('İşlemci + ekran kartı',`${c.name} + ${g.name}`,Object.assign({},c.ns,{gpu:g.ns.gpu}),[...g.base,...c.base])}));
+  O.forEach(o=>{if(o.kind==='İşlemci + ekran kartı')o.extra=o.extra.split(', ').filter(t=>!o.name.includes(t)).join(', ')});
+  const top=[...O].sort((a,b)=>b.avg-a.avg).slice(0,8),eff=[...O].sort((a,b)=>b.eff-a.eff).slice(0,5);
+  const ms=games.map(g=>model(s,Object.assign({},base,{game:g.id}))).filter(x=>x&&!x.na),cpuB=ms.filter(m=>m.bn==='CPU').length;
+  const tbl=L=>L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Yükseltme</th><th class="n">Maliyet</th><th class="n">Ort. FPS</th><th class="n">Kazanç</th><th class="n">FPS / 1.000 TL</th></tr></thead><tbody>${L.map(o=>`<tr><td><span class="tag t-bl">${o.kind}</span> ${esc(o.name)}${o.extra?`<div class="sm mu">+ ${esc(o.extra)}</div>`:''}</td><td class="n">${tl(o.cost)}</td><td class="n">${fmt(o.avg)}</td><td class="n" style="color:var(--ok)">+%${o.gain.toFixed(0)}</td><td class="n">${o.eff.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="msg">Bu bütçeyle %1'den fazla FPS artışı sağlayan bir yükseltme bulunamadı. Bütçeyi artırmayı dene.</div>`;
+  out.innerHTML=`<h3>Mevcut durum</h3><div class="kpi"><div><b>${fmt(cur.avg)}</b><span>Ort. FPS (${games.length>1?games.length+' oyun':esc(games[0].n)})</span></div><div><b>${fmt(cur.low)}</b><span>Ort. 1% low</span></div><div><b>${cpuB}/${ms.length}</b><span>İşlemcinin sınırladığı oyun</span></div><div><b>${tl(B)}</b><span>Bütçe</span></div></div>
+  <p class="sm">${cpuB>ms.length/2?'Bu ayarlarda çoğunlukla <b>işlemci</b> sınırlıyor; tek başına ekran kartı yükseltmesi beklenen artışı vermeyebilir.':'Bu ayarlarda çoğunlukla <b>ekran kartı</b> sınırlıyor; en büyük kazanç genellikle ekran kartından gelir.'}</p>
+  <h3 style="margin-top:14px">Bütçeyle en çok FPS</h3>${tbl(top)}<h3 style="margin-top:14px">En verimli (1.000 TL başına FPS)</h3>${tbl(eff)}
+  <p class="sm mu">Model tahmini; fiyatlar yaklaşık. Eski parçaların satış geliri hesaba katılmadı. ${RES[u.res].l}, ${PRE[u.preset].l}, ölçekleme kapalı. Güç kaynağı yetersiz kalırsa yeni PSU maliyete eklenir.</p>`;
+}};
 /* Darboğaz */
 P.bottleneck={init(){
   const st=STATE.bn||{cpu:'r5-5500',gpu:'rtx5070',res:1080,preset:'high'};
@@ -748,6 +871,7 @@ P.db={init(){
   <div class="row" style="margin-top:8px"><div><label for="db-q">Ara</label><input id="db-q" class="ctl" type="search" value="${esc(st.q)}" placeholder="Model adı"></div><div>${sel('db-brand','Marka',[['','Tümü'],['NVIDIA','NVIDIA'],['AMD','AMD'],['Intel','Intel']],st.brand)}</div><div>${sel('db-tier','Seviye',[['',"Tümü"],...TIERS.map(t=>[t,t])],st.tier)}</div><div><label for="db-maxp">En yüksek fiyat (TL)</label><input id="db-maxp" class="ctl" type="number" inputmode="numeric" value="${esc(st.maxp)}" placeholder="Sınırsız"></div><div>${sel('db-sort','Sırala',[['score','Performans'],['price','Fiyat (artan)'],['value','Fiyat/performans'],['name','Ad']],st.sort)}</div></div>`;
   $('#dbTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;STATE.db=Object.assign(this.read(),{tab:b.dataset.t});$('#dbTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));this.update()};
   $('#dbExp').onclick=()=>{const t=JSON.stringify(DB,null,1);$('#dbJson').value=t;try{navigator.clipboard.writeText(t).then(()=>msg('Veritabanı panoya kopyalandı ve aşağıda gösteriliyor.','ok'),()=>msg('Aşağıdaki metni seçip kopyalayabilirsin.','in'))}catch(e){msg('Aşağıdaki metni seçip kopyalayabilirsin.','in')}};
+  $('#dbFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('#dbJson').value=t;msg('Dosya okundu. Eklemek için "JSON\'u yükle" düğmesine bas.','in')},()=>msg('Dosya okunamadı.','er'))};
   $('#dbBenchOnly').onclick=()=>{$('#dbJson').value='[\n {"gpu":"","cpu":"","game":"","res":1080,"preset":"high","rt":false,"up":"off","upMode":"q","fg":0,"avg":0,"low":0,"max":0,"source":"","url":"","date":""}\n]';msg('Dizideki her kayıt bir ölçüm. Kimlikleri (id) tablolardan al; sonra "JSON\'u yükle".','in')};
   $('#dbImp').onclick=()=>{try{const j=JSON.parse($('#dbJson').value);
     if(Array.isArray(j)){const ok=j.filter(b=>gpuBy(b.gpu)&&cpuBy(b.cpu)&&gameBy(b.game)&&RES[b.res]&&PRE[b.preset]&&+b.avg>0);DB.benchmarks=(DB.benchmarks||[]).concat(ok);msg(`${ok.length} ölçüm eklendi${j.length-ok.length?`, ${j.length-ok.length} kayıt geçersiz kimlik veya değer yüzünden atlandı`:''}.`,ok.length?'ok':'er')}
@@ -758,10 +882,10 @@ P.db={init(){
 update(){
   const st=this.read();STATE.db=st;save();const q=st.q.toLowerCase().trim(),mp=+st.maxp||Infinity;
   const f=x=>(!q||(x.name||x.n||'').toLowerCase().includes(q))&&(!st.brand||!x.brand||x.brand===st.brand)&&(!st.tier||!x.tier||x.tier===st.tier)&&(x.price==null||x.price<=mp);
-  const srt=(a,b)=>st.sort==='price'?(a.price||0)-(b.price||0):st.sort==='value'?(b.score||0)/(b.price||1)-(a.score||0)/(a.price||1):st.sort==='name'?String(a.name||a.n).localeCompare(String(b.name||b.n),'tr'):(b.score||0)-(a.score||0);
+  const srt=(a,b)=>st.sort==='price'?(a.price||0)-(b.price||0):st.sort==='value'?(b.score||0)/(b.price||1e9)-(a.score||0)/(a.price||1e9):st.sort==='name'?String(a.name||a.n).localeCompare(String(b.name||b.n),'tr'):(b.score||0)-(a.score||0);
   let head,rows;
-  if(st.tab==='gpu'){const L=DB.gpus.filter(f).sort(srt);head=['Model','Kimlik','Marka','Seviye','VRAM','Endeks','RT','DLSS / FG','TDP','Fiyat'];rows=L.map(x=>[x.name,x.id,x.brand,x.tier,x.vram+' GB',x.score,x.rt?Math.round(x.rt*100)+'%':'—',`${x.dlss?'DLSS':'—'} / ${x.fg==='mfg'?'MFG 4×':x.fg==='dlss'?'DLSS FG':x.fg==='fsr'?'FSR FG':'—'}`,x.tdp+' W',tl(x.price)])}
-  else if(st.tab==='cpu'){const L=DB.cpus.filter(f).sort(srt);head=['Model','Kimlik','Marka','Seviye','Ç/İ','Soket','Bellek','Oyun endeksi','TDP','Fiyat'];rows=L.map(x=>[x.name,x.id,x.brand,x.tier,x.cores+'/'+x.threads,x.socket,x.mem,x.score,x.tdp+' W',tl(x.price)])}
+  if(st.tab==='gpu'){const L=DB.gpus.filter(f).sort(srt);head=['Model','Kimlik','Marka','Seviye','VRAM','Endeks','RT','DLSS / FG','TDP','Fiyat'];rows=L.map(x=>[x.name,x.id,x.brand,x.tier,x.vram+' GB',x.score,x.rt?Math.round(x.rt*100)+'%':'—',`${x.dlss?'DLSS':'—'} / ${x.fg==='mfg'?'MFG 4×':x.fg==='dlss'?'DLSS FG':x.fg==='fsr'?'FSR FG':'—'}`,x.tdp+' W',pr(x.price)])}
+  else if(st.tab==='cpu'){const L=DB.cpus.filter(f).sort(srt);head=['Model','Kimlik','Marka','Seviye','Ç/İ','Soket','Bellek','Oyun endeksi','TDP','Fiyat'];rows=L.map(x=>[x.name,x.id,x.brand,x.tier,x.cores+'/'+x.threads,x.socket,x.mem,x.score,x.tdp+' W',pr(x.price)])}
   else if(st.tab==='mb'){const L=DB.mbs.filter(x=>(!q||x.name.toLowerCase().includes(q))&&x.price<=mp&&(!st.brand||x.name.startsWith(st.brand))).sort((a,b)=>st.sort==='name'?a.name.localeCompare(b.name):a.price-b.price);head=['Yonga seti','Kimlik','Soket','Bellek','Slot','Maks. RAM','Uyumlu işlemciler','Fiyat','Not'];rows=L.map(x=>[x.name,x.id,x.socket,x.mem,x.slots,x.maxRam+' GB',DB.cpus.filter(c=>c.socket===x.socket).length+' model',tl(x.price),x.note])}
   else if(st.tab==='st'){const L=DB.storage.filter(x=>(!q||x.name.toLowerCase().includes(q))&&x.price<=mp).sort((a,b)=>a.price-b.price);head=['Ürün','Kimlik','Tip','Kapasite','Etki','Fiyat'];rows=L.map(x=>[x.name,x.id,x.type,x.cap>=1000?x.cap/1000+' TB':x.cap+' GB',x.type==='HDD'?'Açık dünyada takılma riski':x.type==='SATA'?'Hafif yükleme farkı':'Hızlı yükleme',tl(x.price)])}
   else if(st.tab==='game'){const L=DB.games.filter(x=>!q||x.n.toLowerCase().includes(q));head=['Oyun','Kimlik','Tür','Önerilen RAM','Ultra VRAM 1080/1440/4K','Destek','Durum'];rows=L.map(x=>[x.n,x.id,x.g,x.rr?x.rr+' GB':'—',x.vr.join(' / ')+' GB',[x.dlss&&'DLSS',x.fsr&&'FSR',x.fg&&'FG',x.rt&&'RT'].filter(Boolean).join(', ')||'—',x.status==='na'?'Veri yok':x.cap?`Sınır ${x.cap} FPS`:'Hesaplanır'])}
@@ -773,7 +897,7 @@ update(){
 function msg(t,k){const e=$('#dbMsg');e.textContent=t;e.className='sm msg '+(k||'in')}
 /* Yöntem */
 P.method={init(){},update(){$('#mBench').textContent=(DB.benchmarks||[]).length;
-  $('#mMissing').innerHTML=[...DB.games.filter(g=>g.status==='na').map(g=>`${g.n}: ${g.note}`),'Ölçülmüş benchmark kayıtları: varsayılan veritabanında yok; içe aktarma ile eklenmeli.','Laptop (mobil) ekran kartları ve işlemciler henüz veritabanında yok.','Fiyatlar canlı mağaza verisine bağlı değil; yaklaşık değerlerdir.','Frame Generation ve emülatör (GameLoop) sonuçları modelin en zayıf olduğu alanlardır.'].map(t=>`<li>${esc(t)}</li>`).join('')}};
+  $('#mMissing').innerHTML=[...DB.games.filter(g=>g.status==='na').map(g=>`${g.n}: ${g.note}`),'Ölçülmüş benchmark kayıtları: varsayılan veritabanında yok; içe aktarma ile eklenmeli.','Dizüstü ekran kartları üreticinin güç limitine (TGP) göre ±%15 değişir; değerler ortalama güç sınıfı içindir.','Fiyatlar canlı mağaza verisine bağlı değil; yaklaşık değerlerdir.','Frame Generation ve emülatör (GameLoop) sonuçları modelin en zayıf olduğu alanlardır.'].map(t=>`<li>${esc(t)}</li>`).join('')}};
 
 /* ---------- YÖNLENDİRME ---------- */
 let cur='home';
