@@ -534,9 +534,11 @@ function sysPrice(sys){const c=cpuBy(sys.cpu),g=gpuBy(sys.gpu),mb=mbBy(sys.mb)||
 /* ---------- ARAYÜZ YARDIMCILARI ---------- */
 const TIERS=['Giriş','Orta','Üst','Amiral'];
 const STATE=store.get('fpslab-state')||{};
-const DEF_SYS={cpu:'r5-5600',gpu:'rtx4060ti',mb:'b550',ramType:'DDR4',ramSize:16,ramSpeed:3200,ramCh:2,storage:'nv3-1'};
+const MY_PC={cpu:'r5-5500',gpu:'rtx5060',mb:'a520',ramType:'DDR4',ramSize:16,ramSpeed:2666,ramCh:2,storage:'nv3-512'};
+const DEF_SYS=Object.assign({},MY_PC);
 const DEF_ST={game:'cp2077',res:1080,preset:'high',up:'off',upMode:'q',fg:0,rt:false};
 const save=()=>store.set('fpslab-state',STATE);
+if(STATE.v!==3){STATE.v=3;STATE.sys=Object.assign({},MY_PC);STATE.usys=Object.assign({},MY_PC);STATE.hz=180;if(STATE.cmp)STATE.cmp[0]=Object.assign({},MY_PC);STATE.saved=(STATE.saved||[]).filter(x=>x.name!=='Benim PC');STATE.saved.unshift({name:'Benim PC',sys:Object.assign({},MY_PC)});save()}
 const optLabel=(k,x)=>k==='gpu'?`${x.name} · ${x.vram} GB · ${x.price?'~'+tl(x.price):'dizüstü'}`:`${x.name} · ${x.cores}Ç/${x.threads}İ · ${x.socket==='BGA'?'dizüstü':x.socket+' · ~'+tl(x.price)}`;
 function picker(kind,id,val,lab){
   const brands=kind==='gpu'?['NVIDIA','AMD','Intel']:['AMD','Intel'];
@@ -696,7 +698,7 @@ P.fps={init(){
 /* Sistem karşılaştır */
 const LET='ABCD';
 P.compare={init(){
-  if(!STATE.cmp)STATE.cmp=[{cpu:'r5-5500',gpu:'rtx5060',mb:'b550',ramType:'DDR4',ramSize:16,ramSpeed:3200,ramCh:2,storage:'nv3-512'},{cpu:'r5-5600',gpu:'rtx4060ti',mb:'b550',ramType:'DDR4',ramSize:32,ramSpeed:3200,ramCh:2,storage:'nv3-1'}];
+  if(!STATE.cmp)STATE.cmp=[Object.assign({},MY_PC),{cpu:'r5-5600',gpu:'rtx4060ti',mb:'b550',ramType:'DDR4',ramSize:32,ramSpeed:3200,ramCh:2,storage:'nv3-1'}];
   $('#cmpSet').innerHTML=`<h3>Oyun ayarları (tüm sistemler için)</h3>${settingsHTML('c-',STATE.cst||Object.assign({},DEF_ST,{up:'off',fg:0}),false)}`;
   this.draw();
   $('#cmpAdd').onclick=()=>{if(STATE.cmp.length<4){STATE.cmp.push(Object.assign({},STATE.cmp[STATE.cmp.length-1]));this.draw();this.update()}};
@@ -766,6 +768,7 @@ P.games={init(){
 }};
 /* Hazır sistemler */
 const BUILDS=[
+['Benim PC (GÖLGE BİLAL)','r5-5500','rtx5060','a520','DDR4',16,2666,'nv3-512'],
 ['Giriş 1080p','r5-5500','rx6600','a520','DDR4',16,3200,'nv3-512'],
 ['Esports Başlangıç','i3-14100f','rtx3050','h610','DDR4',16,3200,'nv3-512'],
 ['1080p Değer (Sistem A örneği)','r5-5500','rtx5060','b550','DDR4',16,3200,'nv3-512'],
